@@ -2,7 +2,7 @@
   "name": "FakeMessage",
   "description": "Add Fake Message option in reply bar",
   "authors": [{ "name": "ajokrih" }],
-  "version": "1.0.4",
+  "version": "1.0.5",
   "main": "index.js",
   "hash": ""
 }

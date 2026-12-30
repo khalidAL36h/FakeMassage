@@ -1,10 +1,3 @@
-/**
- * @name FakeMessage
- * @author HeRo - Ninja
- * @version 1.0.1
- * @description Fake message text in reply bar
- */
-
 const { patcher, storage } = require("@vendetta");
 const { findByProps } = require("@vendetta/metro");
 const { React } = require("@vendetta/metro/common");

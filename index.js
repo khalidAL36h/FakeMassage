@@ -1,14 +1,14 @@
 /**
  * @name FakeMessage
  * @author HeRo - Ninja
- * @version 1.0.0
- * @description Add Fake Message button to reply bar — locally overwrites replied messages
+ * @version 1.0.1
+ * @description Fake message text in reply bar
  */
 
-import { patcher, storage } from "@vendetta";
-import { findByProps } from "@vendetta/metro";
-import { React } from "@vendetta/metro/common";
-import { showInputAlert } from "@vendetta/ui/alerts";
+const { patcher, storage } = require("@vendetta");
+const { findByProps } = require("@vendetta/metro");
+const { React } = require("@vendetta/metro/common");
+const { showInputAlert } = require("@vendetta/ui/alerts");
 
 const fakeStore = storage.useProxy({ edits: {} }, { edits: {} });
 
@@ -26,7 +26,7 @@ function promptFake(message) {
     });
 }
 
-export default {
+module.exports = {
     onLoad() {
         this.patchReplyBar();
         this.patchMessageContent();
@@ -36,14 +36,18 @@ export default {
     },
 
     patchReplyBar() {
-        const Reply = findByProps("ChannelReply") || findByProps("ReplyBar");
-        if (!Reply) return;
+        const ReplyMod = findByProps("ChannelReply") || findByProps("ReplyBar");
+        if (!ReplyMod) return;
+        const targetFn = ReplyMod.ChannelReply ? "ChannelReply" : "ReplyBar";
 
-        patcher.after("FakeMessage", Reply, "ChannelReply", ([props], res) => {
+        patcher.after("FakeMessage", ReplyMod, targetFn, ([props], res) => {
             const replyMsg = props?.reply?.message;
             if (!replyMsg || !res?.props) return;
 
-            const btn = React.createElement("Pressable", {
+            const { Pressable, Text } = findByProps("Pressable", "Text") || {};
+            if (!Pressable || !Text) return;
+
+            const btn = React.createElement(Pressable, {
                 key: "fake-msg-btn",
                 onPress: () => promptFake(replyMsg),
                 style: {
@@ -53,7 +57,7 @@ export default {
                     borderRadius: 6,
                     backgroundColor: "#3b3d44",
                 },
-            }, React.createElement("Text", {
+            }, React.createElement(Text, {
                 style: { color: "#fff", fontSize: 13, fontWeight: "600" }
             }, "Fake Message"));
 
@@ -63,8 +67,8 @@ export default {
     },
 
     patchMessageContent() {
-        const MessageContent = findByProps("MessageContent")?.default
-            || findByProps("MessageContent");
+        const mod = findByProps("MessageContent");
+        const MessageContent = mod?.default || mod;
         if (!MessageContent) return;
 
         patcher.after("FakeMessage", MessageContent, "type", ([props], res) => {
